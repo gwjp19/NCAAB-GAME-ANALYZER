@@ -14,14 +14,24 @@ games["orb%a"] = (
   games["offensive_rebounds_allowed"] / (games["offensive_rebounds_allowed"] + games["drb"])
 )
 
-games["adj_ppp"] = (
-  games["ppp"] / games["opp_avg_sos_papp"]
-)
-games["adj_papp"] = (
-  games["papp"] / games["opp_avg_sos_ppp"]
+games["avg_opp_sos_papp"] = games.groupby("team_id")[
+    "opp_avg_sos_papp"
+].transform("mean")
+
+games["avg_opp_sos_ppp"] = games.groupby("team_id")[
+    "opp_avg_sos_ppp"
+].transform("mean")
+
+games["adj_ppp"] = games["ppp"] / games["avg_opp_sos_papp"]
+games["adj_papp"] = games["papp"] / games["avg_opp_sos_ppp"]
+
+games["possessions"] = (
+  games["points"] / games["ppp"]
 )
 
-game_stats = games.groupby(["team_id"]).agg(
+games_for_stats = games.dropna(subset=["adj_ppp", "adj_papp"])
+
+game_stats = games_for_stats.groupby(["team_id"]).agg(
   fga = ("feild_goals_attempted", list),
   orb = ("offensive_rebounds", list),
   tb = ("total_rebounds", list),
@@ -37,7 +47,8 @@ game_stats = games.groupby(["team_id"]).agg(
   orb_per = ("orb%", list),
   orb_pera = ("orb%a", list),
   ppp = ("adj_ppp", list),
-  papp = ("adj_ppp", list)
+  papp = ("adj_papp", list),
+  poss = ("possessions", list)
 ).reset_index()
 
 def get_stats(data):
@@ -60,7 +71,7 @@ stats = {}
 stats_columns = [
   "fga", "orb", "tb", "tov", "pf",
   "fgaa", "orba", "tba", "tovf",
-  "fd", "drb", "drba", "orb_per", "orb_pera", "ppp", "papp"
+  "fd", "drb", "drba", "orb_per", "orb_pera", "ppp", "papp", "poss"
 ]
 
 for _, row in game_stats.iterrows():
@@ -69,3 +80,4 @@ for _, row in game_stats.iterrows():
 
   for stat in stats_columns:
     stats[team_id][stat] = get_stats(row[stat])
+
