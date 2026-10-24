@@ -1,77 +1,66 @@
-from sim import sim_fga_a, sim_fgaa_a, sim_orb_a, sim_orba_a, sim_tov_a, sim_tovf_a, sim_pf_a, sim_fd_a, sim_drb_a, sim_drba_a, sim_orbp_a, sim_ppp_a, sim_papp_a
-from sim import sim_fga_b, sim_fgaa_b, sim_orb_b, sim_orba_b, sim_tov_b, sim_tovf_b, sim_pf_b, sim_fd_b, sim_drb_b, sim_drba_b, sim_orbp_b, sim_ppp_b, sim_papp_b
-import random
 import numpy as np
-
-def calculate_fga(team_values, opponent_values):
-  fga_results = []
-  
-  for team_value, opponent_value in zip(team_values, opponent_values):
-    fga = (team_value + 1.2 * opponent_value) / 2.2
-    fga_results.append(fga)
-    
-  return fga_results
-
-def calculate_ft(team_values, opponent_values):
-  ft_results = []
-  
-  for team_value, opponent_value in zip(team_values, opponent_values):
-    ft = (team_value + 1.2 * opponent_value) * 1.1
-    ft_results.append(ft)
-    
-  return ft_results
-
-def calculate_rb(first_values, second_values, third_values):
-  rb_results = []
-  for first_value, second_value, third_value in zip(first_values, second_values, third_values):
-    rb = third_value * (first_value + second_value)
-    rb_results.append(rb)
-  return rb_results
-
-def calculate_tov(team_values, opponent_values):
-  tov_results = []
-  
-  for team_value, opponent_value in zip(team_values, opponent_values):
-    tov = ((1.6 * team_value) + (1.4 * opponent_value)) / 3
-    tov_results.append(tov)
-  return tov_results
-
-pred_tov_a = calculate_tov(sim_tov_a, sim_tovf_b)
-pred_tov_b = calculate_tov(sim_tov_b, sim_tovf_a)
-
-pred_fga_a = calculate_fga(sim_fga_a, sim_fgaa_b)
-pred_fga_b = calculate_fga(sim_fga_b, sim_fgaa_a)
-
-pred_ft_a = calculate_ft(sim_fd_a, sim_pf_b)
-pred_ft_b = calculate_ft(sim_fd_b, sim_pf_a)
-
-pred_orb_a = calculate_rb(sim_orb_a, sim_drba_a, sim_orbp_a)
-pred_orb_b = calculate_rb(sim_orb_b, sim_drba_b, sim_orbp_b)
-
-def calculate_poss(first_values, second_values, third_values, fourth_values):
-  possesions = []
-  for first_value, second_value, third_value, fourth_value in zip(first_values, second_values, third_values, fourth_values):
-    possesion = ((first_value) + (0.475 * (second_value)) - (third_value) + (fourth_value))
-    possesions.append(possesion)
-  return possesions
-
-pred_poss_a = calculate_poss(pred_fga_a, pred_ft_a, pred_orb_a, pred_tov_a)
-pred_poss_b = calculate_poss(pred_fga_b, pred_ft_b, pred_orb_b, pred_tov_b)
+from sim import team_a_stats, team_b_stats, team_a_name, team_b_name, n
 
 
-pred_ppp_a = (1.2 * sim_ppp_a + sim_papp_b) / 2.2
-pred_ppp_b = (1.2 * sim_ppp_b + sim_papp_a) / 2.2
+def expected_possessions(t, o):
+  return (-13.207
+          + 0.0972 * t["fga"]["mean"] - 0.0834 * t["orb"]["mean"] + 0.0073 * t["fd"]["mean"]
+          + 0.0355 * t["tov"]["mean"] + 0.5114 * t["poss"]["mean"]
+          + 0.1631 * o["fgaa"]["mean"] + 0.0505 * o["pf"]["mean"]
+          - 0.0843 * o["drb"]["mean"] + 0.0752 * o["tovf"]["mean"]
+          + 0.4466 * o["poss"]["mean"])
 
 
-print("A offensive PPP:", np.mean(sim_ppp_a))
-print("A defensive PPP:", np.mean(sim_papp_a))
-print("B offensive PPP:", np.mean(sim_ppp_b))
-print("B defensive PPP:", np.mean(sim_papp_b))
-
-print("Predicted A PPP:", np.mean(pred_ppp_a))
-print("Predicted B PPP:", np.mean(pred_ppp_b))
+def expected_ppp(t, o, side=0):
+  return (0.2724
+          + 0.5786 * t["ppp"]["mean"] - 0.1462 * t["papp"]["mean"]
+          - 0.1579 * o["ppp"]["mean"] + 0.4775 * o["papp"]["mean"]
+          + 0.0278 * side)
 
 
+RHO = 0.21            
+PPP_SD = 0.137        
+PACE_SD = 4.7         
+TEAM_POSS_SD = 0.9     
 
 
+def simulate(side_a=0, num=n, seed=None):
+  rng = np.random.default_rng(seed)
 
+  pred_poss_a = expected_possessions(team_a_stats, team_b_stats)
+  pred_poss_b = expected_possessions(team_b_stats, team_a_stats)
+  pred_ppp_a = expected_ppp(team_a_stats, team_b_stats, side=side_a)
+  pred_ppp_b = expected_ppp(team_b_stats, team_a_stats, side=-side_a)
+
+  z_game = rng.standard_normal(num)
+  ppp_a = pred_ppp_a + PPP_SD * (np.sqrt(RHO) * z_game + np.sqrt(1 - RHO) * rng.standard_normal(num))
+  ppp_b = pred_ppp_b + PPP_SD * (np.sqrt(RHO) * z_game + np.sqrt(1 - RHO) * rng.standard_normal(num))
+
+  pace = PACE_SD * rng.standard_normal(num)
+  poss_a = pred_poss_a + pace + TEAM_POSS_SD * rng.standard_normal(num)
+  poss_b = pred_poss_b + pace + TEAM_POSS_SD * rng.standard_normal(num)
+
+  return {
+    "pred_poss_a": pred_poss_a, "pred_poss_b": pred_poss_b,
+    "pred_ppp_a": pred_ppp_a, "pred_ppp_b": pred_ppp_b,
+    "poss_a": poss_a, "poss_b": poss_b,
+    "ppp_a": ppp_a, "ppp_b": ppp_b,
+    "points_a": poss_a * ppp_a, "points_b": poss_b * ppp_b,
+  }
+
+
+if __name__ == "__main__":
+  out = simulate(side_a=0)        
+  points_a, points_b = out["points_a"], out["points_b"]
+
+  win_a = np.mean(points_a > points_b)
+  margin = points_a - points_b
+  total = points_a + points_b
+
+  print(f"{team_a_name} vs {team_b_name}")
+  print(f"Expected ppp:        {out['pred_ppp_a']:.3f} vs {out['pred_ppp_b']:.3f}")
+  print(f"Expected possessions: {out['pred_poss_a']:.1f} vs {out['pred_poss_b']:.1f}")
+  print(f"Average points:      {points_a.mean():.1f} vs {points_b.mean():.1f}")
+  print(f"Win probability:     {team_a_name} {win_a:.1%}, {team_b_name} {1 - win_a:.1%}")
+  print()
+  print(f"Margin sd: {margin.std():.1f}   Total points sd: {total.std():.1f}")
