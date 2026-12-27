@@ -57,7 +57,7 @@ The model picks winners about as often as the market does, but can't match the m
 | Current version, same rule, all 4,432 games | 408 | +2.8% ± 10.5 |
 | Current version, every bet it rated 3¢ or more underpriced | 1,714 | -22.7% ± 7.3 |
 
-The first two could easily be luck. The third is a clear loss: when the model and the market disagree, the market is usually right. :(
+The first two could easily be luck. The third is a clear loss: when the model and the market disagree by more than 3 cents, the market is usually right.
 
 I've used these seasons in several rounds of testing, so new games will be the fairest test.
 
@@ -91,4 +91,4 @@ The box scores come from the public [sportsdataverse](https://github.com/sportsd
 
 ## AI use
 
-I used Claude, to help write code: the 10-game carry-over and the team strength rating, as well as to run the backtests.
+I used Claude, to help write code, the 10-game carry-over and the team strength rating, as well as to run the backtests.
