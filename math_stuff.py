@@ -1,5 +1,6 @@
 import numpy as np
-from sim import team_a_stats, team_b_stats, team_a_name, team_b_name, n
+from sim import team_a, team_b, team_a_stats, team_b_stats, team_a_name, team_b_name, n
+from ratings import rating
 
 
 def expected_possessions(t, o):
@@ -24,6 +25,9 @@ PACE_SD = 4.7
 TEAM_POSS_SD = 0.9     
 
 
+RATING_WEIGHT = 1.0    # 1 = the rating gap sets who scores better, 0 = old version
+
+
 def simulate(side_a=0, num=n, seed=None):
   rng = np.random.default_rng(seed)
 
@@ -31,6 +35,13 @@ def simulate(side_a=0, num=n, seed=None):
   pred_poss_b = expected_possessions(team_b_stats, team_a_stats)
   pred_ppp_a = expected_ppp(team_a_stats, team_b_stats, side=side_a)
   pred_ppp_b = expected_ppp(team_b_stats, team_a_stats, side=-side_a)
+
+  # swap the old points-per-possession gap for the rating gap (home court is left alone)
+  old_gap = expected_ppp(team_a_stats, team_b_stats) - expected_ppp(team_b_stats, team_a_stats)
+  rating_gap = (rating(team_a) - rating(team_b)) / 100
+  shift = RATING_WEIGHT * (rating_gap - old_gap) / 2
+  pred_ppp_a += shift
+  pred_ppp_b -= shift
 
   z_game = rng.standard_normal(num)
   ppp_a = pred_ppp_a + PPP_SD * (np.sqrt(RHO) * z_game + np.sqrt(1 - RHO) * rng.standard_normal(num))
