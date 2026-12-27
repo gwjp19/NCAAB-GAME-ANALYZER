@@ -41,7 +41,7 @@ To make up for the lack of early-season data, the model takes each team's last t
 | **+ team strength rating (current version)** | **69.9%** | **0.561** |
 | Market | 70.0% | 0.540 |
 
-The model picks winners about as often as the market does, but the market's probabilities are still better.
+The model picks winners about as often as the market does, but can't match the markets’ probabilities.
 
 **On seasons not used to tune it.** I chose the rating's settings on 2018 to 2022. On 17,193 games from 2023 to 2025, it cut log loss from 0.567 to 0.542.
 
@@ -57,7 +57,7 @@ The model picks winners about as often as the market does, but the market's prob
 | Current version, same rule, all 4,432 games | 408 | +2.8% ± 10.5 |
 | Current version, every bet it rated 3¢ or more underpriced | 1,714 | -22.7% ± 7.3 |
 
-The first two could easily be luck. The third is a clear loss: when the model and the market disagree by a lot, the market is usually right. I don't have a betting edge.
+The first two could easily be luck. The third is a clear loss: when the model and the market disagree, the market is usually right. :(
 
 I've used these seasons in several rounds of testing, so new games will be the fairest test.
 
@@ -80,8 +80,8 @@ The box scores come from the public [sportsdataverse](https://github.com/sportsd
 
 ## Limitations
 
-- It doesn't know about injuries or who is playing.
-- It rates teams, not individual players.
+- The Model Doesn't Factor in news or player availability.
+- It rates team performance, not individual players.
 - It is still behind the market, and the gap is wider so far this season (0.562 against 0.522) than last season (0.561 against 0.552).
 
 ## What's next
@@ -91,4 +91,4 @@ The box scores come from the public [sportsdataverse](https://github.com/sportsd
 
 ## AI use
 
-I used Claude, an AI assistant, to help write code, including the 10-game carry-over and the team strength rating, and to run the backtests.
+I used Claude, to help write code: the 10-game carry-over and the team strength rating, as well as to run the backtests.
