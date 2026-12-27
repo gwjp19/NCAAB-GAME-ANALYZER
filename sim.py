@@ -1,5 +1,4 @@
 from team_selection import select_teams
-from database_import import team_data
 import numpy as np
 
 n = 10000
@@ -11,9 +10,6 @@ STAT_KEYS = ["fga", "fgaa", "orb", "orba", "tov", "tovf", "pf", "fd",
 
 
 def simulated_stats(stat_data, size=n):
-  """Draw `size` values from a normal curve built from the stat's mean and sd.
-  Draws more than 3 sd from the mean are redrawn (not dropped), so every
-  array always has exactly `size` values."""
   z = np.random.normal(size=size)
   bad = np.abs(z) > 3
   while bad.any():
